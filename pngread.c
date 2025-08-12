@@ -14,7 +14,7 @@
  */
 
 #include "pngpriv.h"
-#if defined(PNG_SIMPLIFIED_READ_SUPPORTED) && defined(PNG_STDIO_SUPPORTED)
+#if defined(PNG_SIMPLIFIED_READ_SUPPORTED) && defined(PNG_STDIO_SUPPORTED) && !defined(UNDER_CE)
 #  include <errno.h>
 #endif
 
@@ -1386,7 +1386,13 @@ png_image_begin_read_from_file(png_imagep image, const char *file_name)
          }
 
          else
+#ifndef UNDER_CE
             return png_image_error(image, strerror(errno));
+#else
+                        return png_image_error(image,
+                "png_image_begin_read_from_file: fopen failed");
+
+#endif /* !UNDER_CE */
       }
 
       else
