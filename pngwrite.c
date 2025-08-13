@@ -11,9 +11,9 @@
  */
 
 #include "pngpriv.h"
-#ifdef PNG_SIMPLIFIED_WRITE_STDIO_SUPPORTED
+#if defined(PNG_SIMPLIFIED_WRITE_STDIO_SUPPORTED) && !defined(UNDER_CE)
 #  include <errno.h>
-#endif /* SIMPLIFIED_WRITE_STDIO */
+#endif
 
 #ifdef PNG_WRITE_SUPPORTED
 
@@ -2403,33 +2403,47 @@ png_image_write_to_file(png_imagep image, const char *file_name,
                   if (fclose(fp) == 0)
                      return 1;
 
+#ifndef UNDER_CE
                   error = errno; /* from fclose */
+#endif /* !UNDER_CE */
                }
 
                else
                {
+#ifndef UNDER_CE
                   error = errno; /* from fflush or ferror */
+#endif /* !UNDER_CE */
                   (void)fclose(fp);
                }
 
-               (void)remove(file_name);
+               (void)unlink(file_name);
                /* The image has already been cleaned up; this is just used to
                 * set the error (because the original write succeeded).
                 */
+#ifndef UNDER_CE
                return png_image_error(image, strerror(error));
+#else
+               return png_image_error(image,
+                   "png_image_write_to_file: fclose failed");
+#endif /* !UNDER_CE */
             }
 
             else
             {
                /* Clean up: just the opened file. */
                (void)fclose(fp);
-               (void)remove(file_name);
+               (void)unlink(file_name);
                return 0;
             }
          }
 
          else
+#ifndef UNDER_CE
             return png_image_error(image, strerror(errno));
+#else
+            return png_image_error(image,
+                "png_image_write_to_file: fopen failed");
+#endif /* !UNDER_CE */
       }
 
       else
